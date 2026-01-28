@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WWII RTS Game - UI Mockups Index</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            min-height: 100vh;
+            padding: 40px;
+            color: #F5F5DC;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #4A5D23 0%, #2d3a16 100%);
+            border: 4px solid #D4AF37;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 48px;
+        }
+
+        h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #D4AF37;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .mockups-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+
+        .mockup-card {
+            background: rgba(0,0,0,0.4);
+            border: 2px solid rgba(74, 93, 35, 0.5);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .mockup-card:hover {
+            border-color: #D4AF37;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .mockup-preview {
+            height: 200px;
+            background: linear-gradient(135deg, #2d3a16 0%, #1a2010 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            border-bottom: 1px solid rgba(74, 93, 35, 0.3);
+        }
+
+        .mockup-info {
+            padding: 24px;
+        }
+
+        .mockup-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .mockup-desc {
+            color: #A0A0A0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .mockup-tag {
+            display: inline-block;
+            background: rgba(74, 93, 35, 0.5);
+            color: #D4AF37;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 32px;
+            border-top: 1px solid rgba(74, 93, 35, 0.3);
+        }
+
+        .footer p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .note {
+            background: rgba(70, 130, 180, 0.1);
+            border: 1px solid rgba(70, 130, 180, 0.3);
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .note-text {
+            color: #4682B4;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">&#9733;</div>
+            <h1>Iron Command</h1>
+            <div class="subtitle">UI Mockups Collection</div>
+        </div>
+
+        <div class="note">
+            <p class="note-text">These mockups are designed for 1920x1080 resolution. For best viewing, open in a browser window at full HD resolution or use browser zoom to fit your screen.</p>
+        </div>
+
+        <div class="mockups-grid">
+            <a href="login.html" class="mockup-card">
+                <div class="mockup-preview">&#128274;</div>
+                <div class="mockup-info">
+                    <div class="mockup-title">Login Screen</div>
+                    <div class="mockup-desc">Authentication interface with email/password login, guest mode, and third-party SSO (WeChat, Google, Apple). WWII command post visual theme.</div>
+                    <div class="mockup-tag">Entry Point</div>
+                </div>
+            </a>
+
+            <a href="lobby.html" class="mockup-card">
+                <div class="mockup-preview">&#127968;</div>
+                <div class="mockup-info">
+                    <div class="mockup-title">Main Lobby</div>
+                    <div class="mockup-desc">Command hub with full commander portrait, main navigation (PvP, Campaign, Army, Shop), and emphasized live battles showcase section.</div>
+                    <div class="mockup-tag">Core Hub</div>
+                </div>
+            </a>
+
+            <a href="battle-loading.html" class="mockup-card">
+                <div class="mockup-preview">&#9876;</div>
+                <div class="mockup-info">
+                    <div class="mockup-title">Battle Loading</div>
+                    <div class="mockup-desc">Pre-battle VS screen showing both commanders, army compositions, map preview, and loading progress with tactical tips.</div>
+                    <div class="mockup-tag">Transition</div>
+                </div>
+            </a>
+
+            <a href="battle.html" class="mockup-card">
+                <div class="mockup-preview">&#127919;</div>
+                <div class="mockup-info">
+                    <div class="mockup-title">Battle Interface</div>
+                    <div class="mockup-desc">Core RTS gameplay UI with battlefield view, minimap, unit selection, command buttons, build menu, and army management panel.</div>
+                    <div class="mockup-tag">Gameplay</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p>WWII RTS Mobile Game - UI/UX Design Mockups</p>
+            <p style="margin-top: 8px;">Resolution: 1920x1080 (16:9) | Platform: Mobile Landscape | Engine: Unity</p>
+        </div>
+    </div>
+</body>
+</html>

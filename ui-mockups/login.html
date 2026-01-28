@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>WWII RTS - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 1920px;
+            height: 1080px;
+            font-family: 'Roboto', sans-serif;
+            background: #0d0d0d;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(135deg, rgba(74, 93, 35, 0.1) 0%, transparent 50%),
+                linear-gradient(225deg, rgba(139, 0, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 30% 70%, rgba(74, 93, 35, 0.15) 0%, transparent 50%),
+                linear-gradient(180deg, #0d0d0d 0%, #1a1a1a 50%, #0d0d0d 100%);
+        }
+
+        /* War scene silhouettes */
+        .scene-layer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 400px;
+            opacity: 0.15;
+        }
+
+        .scene-layer::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: linear-gradient(180deg, transparent 0%, #4A5D23 100%);
+            opacity: 0.3;
+        }
+
+        /* Smoke/fog effects */
+        .fog {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(100, 100, 100, 0.1) 0%, transparent 40%),
+                radial-gradient(ellipse at 80% 60%, rgba(100, 100, 100, 0.08) 0%, transparent 35%);
+            animation: fogMove 20s infinite ease-in-out;
+        }
+
+        @keyframes fogMove {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(20px); }
+        }
+
+        /* Spotlight effect */
+        .spotlight {
+            position: absolute;
+            top: -200px;
+            right: 200px;
+            width: 600px;
+            height: 800px;
+            background: radial-gradient(ellipse at center top, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
+            transform: rotate(-15deg);
+        }
+
+        /* Top Bar */
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+        }
+
+        .close-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #A0A0A0;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: #D4AF37;
+            color: #D4AF37;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .top-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px;
+            color: #A0A0A0;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: #F5F5DC;
+        }
+
+        /* Main Login Container */
+        .login-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 480px;
+            z-index: 50;
+        }
+
+        /* Logo Section */
+        .logo-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .game-logo {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 24px;
+            position: relative;
+        }
+
+        .logo-emblem {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4A5D23 0%, #2d3a16 100%);
+            border-radius: 50%;
+            border: 4px solid #D4AF37;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 
+                0 0 60px rgba(212, 175, 55, 0.2),
+                inset 0 0 40px rgba(0,0,0,0.4);
+        }
+
+        .logo-emblem::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 50%;
+        }
+
+        .logo-icon {
+            font-size: 80px;
+            color: #D4AF37;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .logo-wings {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 60px;
+            color: #D4AF37;
+            opacity: 0.6;
+        }
+
+        .logo-wings.left {
+            left: -40px;
+        }
+
+        .logo-wings.right {
+            right: -40px;
+            transform: translateY(-50%) scaleX(-1);
+        }
+
+        .game-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: #F5F5DC;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .game-subtitle {
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            color: #D4AF37;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        /* Login Form */
+        .login-form {
+            background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.5) 100%);
+            border: 2px solid rgba(74, 93, 35, 0.5);
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #A0A0A0;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 52px;
+            background: rgba(0,0,0,0.4);
+            border: 2px solid rgba(74, 93, 35, 0.4);
+            border-radius: 8px;
+            padding: 0 16px;
+            color: #F5F5DC;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .form-input::placeholder {
+            color: #666;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #D4AF37;
+            background: rgba(0,0,0,0.6);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 18px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .input-icon:hover {
+            color: #D4AF37;
+        }
+
+        .form-input.with-icon {
+            padding-right: 48px;
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: right;
+            color: #4682B4;
+            font-size: 13px;
+            margin-top: 8px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: #D4AF37;
+        }
+
+        /* Login Button */
+        .login-btn {
+            width: 100%;
+            height: 56px;
+            background: linear-gradient(135deg, #4A5D23 0%, #3d4a28 100%);
+            border: 2px solid #4A5D23;
+            border-radius: 8px;
+            color: #F5F5DC;
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            margin-top: 24px;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.2) 50%, transparent 100%);
+            transition: left 0.5s;
+        }
+
+        .login-btn:hover {
+            border-color: #D4AF37;
+            box-shadow: 0 8px 24px rgba(74, 93, 35, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 32px 0;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(160, 160, 160, 0.3) 50%, transparent 100%);
+        }
+
+        .divider-text {
+            color: #666;
+            font-size: 13px;
+            padding: 0 16px;
+            letter-spacing: 1px;
+        }
+
+        /* Social Login */
+        .social-login {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .social-btn {
+            flex: 1;
+            height: 52px;
+            background: rgba(0,0,0,0.4);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #A0A0A0;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .social-btn:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: #D4AF37;
+            color: #F5F5DC;
+        }
+
+        .social-btn .icon {
+            font-size: 22px;
+        }
+
+        .social-btn.wechat:hover {
+            border-color: #07C160;
+        }
+
+        .social-btn.google:hover {
+            border-color: #EA4335;
+        }
+
+        .social-btn.apple:hover {
+            border-color: #fff;
+        }
+
+        /* Guest Button */
+        .guest-btn {
+            width: 100%;
+            height: 48px;
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: #A0A0A0;
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .guest-btn:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: #D4AF37;
+            color: #F5F5DC;
+        }
+
+        /* Register Link */
+        .register-section {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .register-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .register-link {
+            color: #D4AF37;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .register-link:hover {
+            color: #F5F5DC;
+            text-decoration: underline;
+        }
+
+        /* Version Info */
+        .version-info {
+            position: absolute;
+            bottom: 24px;
+            right: 40px;
+            color: #444;
+            font-size: 12px;
+        }
+
+        /* Copyright */
+        .copyright {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #444;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* Decorative Elements */
+        .corner-decor {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 2px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .corner-decor.top-left {
+            top: 100px;
+            left: 100px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-decor.top-right {
+            top: 100px;
+            right: 100px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-decor.bottom-left {
+            bottom: 100px;
+            left: 100px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-decor.bottom-right {
+            bottom: 100px;
+            right: 100px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Tank Silhouettes */
+        .tank-silhouette {
+            position: absolute;
+            bottom: 60px;
+            opacity: 0.08;
+            font-size: 120px;
+            color: #4A5D23;
+        }
+
+        .tank-silhouette.left {
+            left: 80px;
+        }
+
+        .tank-silhouette.right {
+            right: 80px;
+            transform: scaleX(-1);
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="fog"></div>
+    <div class="spotlight"></div>
+    <div class="scene-layer"></div>
+
+    <!-- Decorative corners -->
+    <div class="corner-decor top-left"></div>
+    <div class="corner-decor top-right"></div>
+    <div class="corner-decor bottom-left"></div>
+    <div class="corner-decor bottom-right"></div>
+
+    <!-- Tank silhouettes -->
+    <div class="tank-silhouette left">&#9876;</div>
+    <div class="tank-silhouette right">&#9876;</div>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="close-btn">&#10005;</div>
+        <div class="top-actions">
+            <div class="top-btn">
+                <span>&#127760;</span>
+                <span>English</span>
+            </div>
+            <div class="top-btn">
+                <span>&#63;</span>
+                <span>Help</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Login Container -->
+    <div class="login-container">
+        <div class="logo-section">
+            <div class="game-logo">
+                <div class="logo-emblem">
+                    <span class="logo-icon">&#9733;</span>
+                </div>
+                <span class="logo-wings left">&#10070;</span>
+                <span class="logo-wings right">&#10070;</span>
+            </div>
+            <div class="game-title">Iron Command</div>
+            <div class="game-subtitle">World War II Strategy</div>
+        </div>
+
+        <div class="login-form">
+            <div class="form-group">
+                <label class="form-label">Email / Username</label>
+                <div class="input-wrapper">
+                    <input type="text" class="form-input" placeholder="Enter your email or username">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <div class="input-wrapper">
+                    <input type="password" class="form-input with-icon" placeholder="Enter your password">
+                    <span class="input-icon">&#128065;</span>
+                </div>
+                <span class="forgot-link">Forgot Password?</span>
+            </div>
+
+            <button class="login-btn">Login</button>
+
+            <div class="divider">
+                <div class="divider-line"></div>
+                <span class="divider-text">OR CONTINUE WITH</span>
+                <div class="divider-line"></div>
+            </div>
+
+            <div class="social-login">
+                <div class="social-btn wechat">
+                    <span class="icon">&#128172;</span>
+                    <span>WeChat</span>
+                </div>
+                <div class="social-btn google">
+                    <span class="icon">G</span>
+                    <span>Google</span>
+                </div>
+                <div class="social-btn apple">
+                    <span class="icon">&#63743;</span>
+                    <span>Apple</span>
+                </div>
+            </div>
+
+            <button class="guest-btn">Play as Guest</button>
+
+            <div class="register-section">
+                <span class="register-text">Don't have an account? </span>
+                <span class="register-link">Create Account</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="version-info">v1.0.0 Build 2024</div>
+    <div class="copyright">&copy; 2024 Iron Command. All Rights Reserved.</div>
+</body>
+</html>
