@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>WWII RTS - Battle Loading</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 1920px;
+            height: 1080px;
+            font-family: 'Roboto', sans-serif;
+            background: #0a0a0a;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 25% 50%, rgba(74, 93, 35, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 75% 50%, rgba(139, 0, 0, 0.15) 0%, transparent 50%),
+                linear-gradient(90deg, #0d1008 0%, #1a1a1a 50%, #1a0808 100%);
+        }
+
+        /* Diagonal split */
+        .split-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+        }
+
+        .split-overlay::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: 50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(135deg, transparent 49.5%, rgba(212, 175, 55, 0.3) 49.5%, rgba(212, 175, 55, 0.3) 50.5%, transparent 50.5%);
+            animation: splitPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes splitPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        /* VS Badge */
+        .vs-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+        }
+
+        .vs-badge {
+            width: 160px;
+            height: 160px;
+            background: linear-gradient(135deg, #D4AF37 0%, #B8963E 50%, #D4AF37 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 
+                0 0 60px rgba(212, 175, 55, 0.5),
+                0 0 120px rgba(212, 175, 55, 0.3),
+                inset 0 0 30px rgba(0,0,0,0.3);
+            animation: vsGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes vsGlow {
+            0%, 100% { box-shadow: 0 0 60px rgba(212, 175, 55, 0.5), 0 0 120px rgba(212, 175, 55, 0.3), inset 0 0 30px rgba(0,0,0,0.3); }
+            50% { box-shadow: 0 0 80px rgba(212, 175, 55, 0.7), 0 0 160px rgba(212, 175, 55, 0.5), inset 0 0 30px rgba(0,0,0,0.3); }
+        }
+
+        .vs-badge::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 3px solid rgba(0,0,0,0.2);
+            border-radius: 50%;
+        }
+
+        .vs-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: 64px;
+            font-weight: 700;
+            color: #1a1a1a;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Player Panels */
+        .player-panel {
+            position: absolute;
+            top: 100px;
+            bottom: 200px;
+            width: 600px;
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+        }
+
+        .player-panel.left {
+            left: 80px;
+        }
+
+        .player-panel.right {
+            right: 80px;
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        /* Player Header */
+        .player-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .player-panel.right .player-header {
+            flex-direction: row-reverse;
+        }
+
+        .player-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-panel.left .player-avatar {
+            background: linear-gradient(135deg, #4A5D23 0%, #2d3a16 100%);
+            border: 4px solid #D4AF37;
+        }
+
+        .player-panel.right .player-avatar {
+            background: linear-gradient(135deg, #8B0000 0%, #5c0000 100%);
+            border: 4px solid #ff6b6b;
+        }
+
+        .player-avatar::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+
+        .avatar-icon {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+        }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: #F5F5DC;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .player-rank-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .player-panel.right .player-rank-row {
+            justify-content: flex-end;
+        }
+
+        .player-rank-badge {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .player-panel.left .player-rank-badge {
+            background: linear-gradient(135deg, #D4AF37 0%, #B8963E 100%);
+            color: #1a1a1a;
+        }
+
+        .player-panel.right .player-rank-badge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #DC143C 100%);
+            color: #fff;
+        }
+
+        .player-level {
+            color: #A0A0A0;
+            font-size: 14px;
+        }
+
+        .player-stats-row {
+            display: flex;
+            gap: 24px;
+            margin-top: 12px;
+        }
+
+        .player-panel.right .player-stats-row {
+            justify-content: flex-end;
+        }
+
+        .stat-mini {
+            text-align: center;
+        }
+
+        .player-panel.right .stat-mini {
+            text-align: right;
+        }
+
+        .stat-mini-value {
+            color: #F5F5DC;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .stat-mini-label {
+            color: #666;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Army Preview */
+        .army-preview {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .army-title {
+            color: #A0A0A0;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .army-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(160, 160, 160, 0.3) 0%, transparent 100%);
+        }
+
+        .player-panel.right .army-title::after {
+            display: none;
+        }
+
+        .player-panel.right .army-title::before {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(270deg, rgba(160, 160, 160, 0.3) 0%, transparent 100%);
+        }
+
+        .army-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .army-unit-card {
+            background: rgba(0,0,0,0.4);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-panel.left .army-unit-card {
+            border: 2px solid rgba(74, 93, 35, 0.4);
+        }
+
+        .player-panel.right .army-unit-card {
+            border: 2px solid rgba(139, 0, 0, 0.4);
+        }
+
+        .army-unit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .player-panel.left .army-unit-card::before {
+            background: linear-gradient(90deg, transparent 0%, #4A5D23 50%, transparent 100%);
+        }
+
+        .player-panel.right .army-unit-card::before {
+            background: linear-gradient(90deg, transparent 0%, #8B0000 50%, transparent 100%);
+        }
+
+        .unit-card-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .unit-card-name {
+            color: #F5F5DC;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .unit-card-count {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .player-panel.left .unit-card-count {
+            color: #D4AF37;
+        }
+
+        .player-panel.right .unit-card-count {
+            color: #ff6b6b;
+        }
+
+        /* Bottom Section */
+        .bottom-section {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: linear-gradient(0deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 70%, transparent 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 80px;
+            z-index: 100;
+        }
+
+        /* Map Info */
+        .map-info {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 24px;
+        }
+
+        .map-preview {
+            width: 200px;
+            height: 120px;
+            background: linear-gradient(135deg, #2d3a16 0%, #3d4a28 100%);
+            border: 2px solid #4A5D23;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-preview::before {
+            content: 'NORMANDY';
+            font-family: 'Oswald', sans-serif;
+            font-size: 18px;
+            color: rgba(212, 175, 55, 0.3);
+            letter-spacing: 4px;
+        }
+
+        .map-details {
+            text-align: left;
+        }
+
+        .map-name {
+            color: #F5F5DC;
+            font-family: 'Oswald', sans-serif;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .map-meta {
+            display: flex;
+            gap: 24px;
+            margin-top: 8px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #A0A0A0;
+            font-size: 14px;
+        }
+
+        .meta-icon {
+            color: #D4AF37;
+        }
+
+        /* Loading Progress */
+        .loading-container {
+            width: 800px;
+        }
+
+        .loading-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .loading-text {
+            color: #A0A0A0;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .loading-percent {
+            color: #D4AF37;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .loading-bar {
+            height: 12px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(74, 93, 35, 0.3);
+        }
+
+        .loading-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4A5D23 0%, #D4AF37 100%);
+            border-radius: 5px;
+            width: 75%;
+            position: relative;
+            animation: loadingPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .loading-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Tips */
+        .tip-section {
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .tip-label {
+            color: #666;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .tip-text {
+            color: #A0A0A0;
+            font-size: 14px;
+        }
+
+        /* Decorative Elements */
+        .corner-frame {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+        }
+
+        .corner-frame.tl {
+            top: 40px;
+            left: 40px;
+            border-top: 3px solid rgba(212, 175, 55, 0.3);
+            border-left: 3px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .corner-frame.tr {
+            top: 40px;
+            right: 40px;
+            border-top: 3px solid rgba(212, 175, 55, 0.3);
+            border-right: 3px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .corner-frame.bl {
+            bottom: 220px;
+            left: 40px;
+            border-bottom: 3px solid rgba(212, 175, 55, 0.3);
+            border-left: 3px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .corner-frame.br {
+            bottom: 220px;
+            right: 40px;
+            border-bottom: 3px solid rgba(212, 175, 55, 0.3);
+            border-right: 3px solid rgba(212, 175, 55, 0.3);
+        }
+
+        /* Mode Badge */
+        .mode-badge {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.8) 0%, rgba(100, 0, 0, 0.9) 100%);
+            border: 2px solid #D4AF37;
+            padding: 8px 32px;
+            border-radius: 4px;
+            z-index: 100;
+        }
+
+        .mode-text {
+            color: #F5F5DC;
+            font-family: 'Oswald', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="split-overlay"></div>
+
+    <!-- Corner Frames -->
+    <div class="corner-frame tl"></div>
+    <div class="corner-frame tr"></div>
+    <div class="corner-frame bl"></div>
+    <div class="corner-frame br"></div>
+
+    <!-- Mode Badge -->
+    <div class="mode-badge">
+        <span class="mode-text">Ranked Battle</span>
+    </div>
+
+    <!-- VS Badge -->
+    <div class="vs-container">
+        <div class="vs-badge">
+            <span class="vs-text">VS</span>
+        </div>
+    </div>
+
+    <!-- Left Player Panel -->
+    <div class="player-panel left">
+        <div class="player-header">
+            <div class="player-avatar">
+                <div class="avatar-icon">&#9733;</div>
+            </div>
+            <div class="player-info">
+                <div class="player-name">General Patton</div>
+                <div class="player-rank-row">
+                    <span class="player-rank-badge">Marshal</span>
+                    <span class="player-level">Lv.45</span>
+                </div>
+                <div class="player-stats-row">
+                    <div class="stat-mini">
+                        <div class="stat-mini-value">234</div>
+                        <div class="stat-mini-label">Wins</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value">67%</div>
+                        <div class="stat-mini-label">Rate</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value">#128</div>
+                        <div class="stat-mini-label">Rank</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="army-preview">
+            <div class="army-title">Your Army</div>
+            <div class="army-grid">
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9876;</div>
+                    <div class="unit-card-name">Tiger Tank</div>
+                    <div class="unit-card-count">x5</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9876;</div>
+                    <div class="unit-card-name">Panzer IV</div>
+                    <div class="unit-card-count">x3</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9823;</div>
+                    <div class="unit-card-name">Infantry</div>
+                    <div class="unit-card-count">x20</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9651;</div>
+                    <div class="unit-card-name">Artillery</div>
+                    <div class="unit-card-count">x2</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9992;</div>
+                    <div class="unit-card-name">Fighter</div>
+                    <div class="unit-card-count">x4</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#128737;</div>
+                    <div class="unit-card-name">Supply</div>
+                    <div class="unit-card-count">x2</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Player Panel -->
+    <div class="player-panel right">
+        <div class="player-header">
+            <div class="player-avatar">
+                <div class="avatar-icon">&#9734;</div>
+            </div>
+            <div class="player-info">
+                <div class="player-name">Iron Eagle</div>
+                <div class="player-rank-row">
+                    <span class="player-rank-badge">Colonel</span>
+                    <span class="player-level">Lv.42</span>
+                </div>
+                <div class="player-stats-row">
+                    <div class="stat-mini">
+                        <div class="stat-mini-value">198</div>
+                        <div class="stat-mini-label">Wins</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value">62%</div>
+                        <div class="stat-mini-label">Rate</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value">#156</div>
+                        <div class="stat-mini-label">Rank</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="army-preview">
+            <div class="army-title">Enemy Army</div>
+            <div class="army-grid">
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9876;</div>
+                    <div class="unit-card-name">Sherman</div>
+                    <div class="unit-card-count">x4</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9876;</div>
+                    <div class="unit-card-name">M4A3</div>
+                    <div class="unit-card-count">x4</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9823;</div>
+                    <div class="unit-card-name">Rangers</div>
+                    <div class="unit-card-count">x25</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9651;</div>
+                    <div class="unit-card-name">Howitzer</div>
+                    <div class="unit-card-count">x3</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#9992;</div>
+                    <div class="unit-card-name">P-51</div>
+                    <div class="unit-card-count">x3</div>
+                </div>
+                <div class="army-unit-card">
+                    <div class="unit-card-icon">&#128737;</div>
+                    <div class="unit-card-name">Medic</div>
+                    <div class="unit-card-count">x3</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Section -->
+    <div class="bottom-section">
+        <div class="map-info">
+            <div class="map-preview"></div>
+            <div class="map-details">
+                <div class="map-name">Normandy Beach</div>
+                <div class="map-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">&#127758;</span>
+                        <span>France, 1944</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">&#128101;</span>
+                        <span>1v1</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">&#9201;</span>
+                        <span>20 min limit</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading-container">
+            <div class="loading-header">
+                <span class="loading-text">Loading battlefield assets...</span>
+                <span class="loading-percent">75%</span>
+            </div>
+            <div class="loading-bar">
+                <div class="loading-fill"></div>
+            </div>
+        </div>
+
+        <div class="tip-section">
+            <div class="tip-label">Tactical Tip</div>
+            <div class="tip-text">Use terrain cover to reduce incoming damage. Forests provide 30% damage reduction for infantry.</div>
+        </div>
+    </div>
+</body>
+</html>

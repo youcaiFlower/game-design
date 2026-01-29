@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>WWII RTS - Battle Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 1920px;
+            height: 1080px;
+            font-family: 'Roboto', sans-serif;
+            background: #1a2010;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Battlefield Background */
+        .battlefield {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(180deg, #2d3a16 0%, #3d4a28 30%, #4A5D23 50%, #3d4a28 70%, #2d3a16 100%);
+        }
+
+        /* Grid overlay for battlefield */
+        .grid-overlay {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 300px;
+            bottom: 200px;
+            background: 
+                linear-gradient(rgba(0,0,0,0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.1) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.3;
+        }
+
+        /* Terrain features */
+        .terrain {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 300px;
+            bottom: 200px;
+        }
+
+        .terrain-feature {
+            position: absolute;
+            background: rgba(45, 58, 22, 0.8);
+            border-radius: 50%;
+        }
+
+        .terrain-feature.forest1 {
+            width: 200px;
+            height: 150px;
+            top: 100px;
+            left: 200px;
+            background: radial-gradient(ellipse, #2d3a16 0%, transparent 70%);
+        }
+
+        .terrain-feature.forest2 {
+            width: 300px;
+            height: 200px;
+            bottom: 150px;
+            right: 400px;
+            background: radial-gradient(ellipse, #2d3a16 0%, transparent 70%);
+        }
+
+        .terrain-feature.water {
+            width: 400px;
+            height: 100px;
+            top: 50%;
+            left: 30%;
+            background: linear-gradient(180deg, #2d5a7b 0%, #4682B4 50%, #2d5a7b 100%);
+            border-radius: 100px;
+            opacity: 0.6;
+        }
+
+        /* Road */
+        .road {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 300px;
+            bottom: 200px;
+        }
+
+        .road::before {
+            content: '';
+            position: absolute;
+            top: 40%;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: #5C4033;
+            opacity: 0.4;
+            transform: rotate(-5deg);
+        }
+
+        /* Units on battlefield */
+        .unit {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .unit-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #4A5D23 0%, #3d4a28 100%);
+            border: 3px solid #D4AF37;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .unit.enemy .unit-icon {
+            background: linear-gradient(135deg, #8B0000 0%, #5c0000 100%);
+            border-color: #ff6b6b;
+        }
+
+        .unit.selected .unit-icon {
+            border-color: #fff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        .unit-health {
+            width: 48px;
+            height: 6px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 3px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .unit-health-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #228B22 0%, #32CD32 100%);
+            border-radius: 3px;
+        }
+
+        .unit-health-bar.medium {
+            background: linear-gradient(90deg, #D4AF37 0%, #FFD700 100%);
+        }
+
+        .unit-health-bar.low {
+            background: linear-gradient(90deg, #8B0000 0%, #DC143C 100%);
+        }
+
+        .unit-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: #D4AF37;
+            border-radius: 50%;
+            color: #1a1a1a;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Friendly units */
+        .unit.tank1 { top: 450px; left: 300px; }
+        .unit.tank2 { top: 380px; left: 420px; }
+        .unit.infantry1 { top: 520px; left: 350px; }
+        .unit.artillery1 { top: 600px; left: 250px; }
+
+        /* Enemy units */
+        .unit.enemy1 { top: 200px; left: 900px; }
+        .unit.enemy2 { top: 280px; left: 1050px; }
+        .unit.enemy3 { top: 350px; left: 980px; }
+
+        /* Selection box */
+        .selection-box {
+            position: absolute;
+            top: 360px;
+            left: 280px;
+            width: 200px;
+            height: 200px;
+            border: 2px dashed rgba(255,255,255,0.6);
+            background: rgba(255,255,255,0.05);
+            pointer-events: none;
+        }
+
+        /* Top HUD Bar */
+        .top-hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 100;
+            border-bottom: 2px solid rgba(74, 93, 35, 0.5);
+        }
+
+        .hud-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .pause-btn {
+            width: 44px;
+            height: 44px;
+            background: rgba(139, 0, 0, 0.3);
+            border: 2px solid #8B0000;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pause-btn:hover {
+            background: rgba(139, 0, 0, 0.5);
+            border-color: #D4AF37;
+        }
+
+        .pause-icon {
+            display: flex;
+            gap: 4px;
+        }
+
+        .pause-bar {
+            width: 4px;
+            height: 16px;
+            background: #F5F5DC;
+            border-radius: 2px;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-icon {
+            color: #A0A0A0;
+            font-size: 18px;
+        }
+
+        .timer-value {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 24px;
+            font-weight: 500;
+            color: #F5F5DC;
+            letter-spacing: 2px;
+        }
+
+        .hud-center {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.4);
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1px solid rgba(74, 93, 35, 0.3);
+        }
+
+        .resource-icon {
+            font-size: 20px;
+        }
+
+        .resource-value {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 18px;
+            color: #F5F5DC;
+            font-weight: 500;
+        }
+
+        .resource-rate {
+            font-size: 12px;
+            color: #228B22;
+        }
+
+        .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .hud-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(74, 93, 35, 0.3);
+            border: 1px solid rgba(74, 93, 35, 0.5);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #A0A0A0;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .hud-btn:hover {
+            background: rgba(74, 93, 35, 0.5);
+            border-color: #D4AF37;
+            color: #F5F5DC;
+        }
+
+        /* Minimap */
+        .minimap-container {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            width: 240px;
+            z-index: 100;
+        }
+
+        .minimap-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .minimap-title {
+            color: #A0A0A0;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .minimap-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .minimap-ctrl-btn {
+            width: 24px;
+            height: 24px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 4px;
+            color: #A0A0A0;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .minimap {
+            width: 240px;
+            height: 180px;
+            background: linear-gradient(135deg, #2d3a16 0%, #3d4a28 100%);
+            border: 2px solid #4A5D23;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .minimap-viewport {
+            position: absolute;
+            width: 80px;
+            height: 60px;
+            border: 2px solid rgba(255,255,255,0.6);
+            background: rgba(255,255,255,0.1);
+            top: 60px;
+            left: 40px;
+        }
+
+        .minimap-unit {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        .minimap-unit.friendly {
+            background: #D4AF37;
+        }
+
+        .minimap-unit.enemy {
+            background: #DC143C;
+        }
+
+        .minimap-unit.f1 { top: 90px; left: 50px; }
+        .minimap-unit.f2 { top: 80px; left: 70px; }
+        .minimap-unit.f3 { top: 100px; left: 60px; }
+        .minimap-unit.e1 { top: 50px; left: 150px; }
+        .minimap-unit.e2 { top: 60px; left: 170px; }
+
+        /* Bottom Panel */
+        .bottom-panel {
+            position: absolute;
+            bottom: 0;
+            left: 270px;
+            right: 300px;
+            height: 200px;
+            background: linear-gradient(0deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.8) 100%);
+            border-top: 2px solid #4A5D23;
+            display: flex;
+            z-index: 100;
+        }
+
+        /* Selected Unit Info */
+        .selection-info {
+            width: 400px;
+            padding: 16px 24px;
+            border-right: 1px solid rgba(74, 93, 35, 0.3);
+        }
+
+        .selection-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .selection-portrait {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #4A5D23 0%, #3d4a28 100%);
+            border: 3px solid #D4AF37;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .selection-details {
+            flex: 1;
+        }
+
+        .selection-name {
+            color: #F5F5DC;
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .selection-type {
+            color: #A0A0A0;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .selection-count {
+            color: #D4AF37;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .selection-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(74, 93, 35, 0.3);
+            border-radius: 6px;
+            padding: 8px 12px;
+            text-align: center;
+        }
+
+        .stat-box-value {
+            color: #F5F5DC;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .stat-box-label {
+            color: #666;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .stat-bar {
+            margin-top: 12px;
+        }
+
+        .stat-bar-label {
+            display: flex;
+            justify-content: space-between;
+            color: #A0A0A0;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .stat-bar-track {
+            height: 8px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #228B22 0%, #32CD32 100%);
+            border-radius: 4px;
+        }
+
+        /* Command Buttons */
+        .command-panel {
+            flex: 1;
+            padding: 16px 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .command-title {
+            color: #A0A0A0;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .command-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .command-btn {
+            height: 56px;
+            background: linear-gradient(135deg, rgba(74, 93, 35, 0.4) 0%, rgba(45, 58, 22, 0.6) 100%);
+            border: 2px solid rgba(74, 93, 35, 0.6);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .command-btn:hover {
+            border-color: #D4AF37;
+            background: rgba(74, 93, 35, 0.5);
+        }
+
+        .command-btn.active {
+            border-color: #D4AF37;
+            background: rgba(212, 175, 55, 0.2);
+        }
+
+        .command-btn-icon {
+            font-size: 20px;
+        }
+
+        .command-btn-label {
+            color: #A0A0A0;
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .command-btn:hover .command-btn-label {
+            color: #F5F5DC;
+        }
+
+        .command-btn .hotkey {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            color: #666;
+            font-size: 10px;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        /* Build Menu */
+        .build-section {
+            margin-top: 16px;
+        }
+
+        .build-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .build-btn {
+            height: 64px;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid rgba(74, 93, 35, 0.4);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .build-btn:hover {
+            border-color: #D4AF37;
+            background: rgba(74, 93, 35, 0.3);
+        }
+
+        .build-btn-icon {
+            font-size: 24px;
+        }
+
+        .build-btn-label {
+            color: #A0A0A0;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        .build-btn-cost {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            color: #D4AF37;
+            font-size: 10px;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        /* Right Side Panel */
+        .right-panel {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            bottom: 0;
+            width: 300px;
+            background: linear-gradient(270deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.7) 100%);
+            border-left: 2px solid rgba(74, 93, 35, 0.5);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+        }
+
+        /* Unit Groups */
+        .unit-groups {
+            margin-bottom: 16px;
+        }
+
+        .group-title {
+            color: #A0A0A0;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .group-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+
+        .group-slot {
+            height: 48px;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid rgba(74, 93, 35, 0.3);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .group-slot:hover {
+            border-color: #D4AF37;
+        }
+
+        .group-slot.active {
+            border-color: #D4AF37;
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .group-number {
+            color: #666;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .group-slot.active .group-number {
+            color: #D4AF37;
+        }
+
+        .group-count {
+            color: #A0A0A0;
+            font-size: 10px;
+        }
+
+        /* Army List */
+        .army-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .army-section {
+            margin-bottom: 16px;
+        }
+
+        .army-section-title {
+            color: #A0A0A0;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .army-section-count {
+            color: #D4AF37;
+            font-size: 12px;
+        }
+
+        .army-unit {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(74, 93, 35, 0.2);
+            border-radius: 6px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .army-unit:hover {
+            border-color: rgba(212, 175, 55, 0.5);
+            background: rgba(74, 93, 35, 0.2);
+        }
+
+        .army-unit.selected {
+            border-color: #D4AF37;
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .army-unit-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #4A5D23 0%, #3d4a28 100%);
+            border: 2px solid rgba(212, 175, 55, 0.5);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .army-unit-info {
+            flex: 1;
+        }
+
+        .army-unit-name {
+            color: #F5F5DC;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .army-unit-health {
+            width: 100%;
+            height: 4px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 2px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .army-unit-health-fill {
+            height: 100%;
+            background: #228B22;
+            border-radius: 2px;
+        }
+
+        .army-unit-count {
+            color: #D4AF37;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Event Log */
+        .event-log {
+            height: 120px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(74, 93, 35, 0.3);
+            border-radius: 6px;
+            padding: 8px;
+            overflow-y: auto;
+        }
+
+        .event-item {
+            font-size: 11px;
+            color: #A0A0A0;
+            margin-bottom: 4px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .event-time {
+            color: #666;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .event-text.alert {
+            color: #DC143C;
+        }
+
+        .event-text.success {
+            color: #228B22;
+        }
+
+        .event-text.warning {
+            color: #D4AF37;
+        }
+    </style>
+</head>
+<body>
+    <!-- Battlefield Background -->
+    <div class="battlefield"></div>
+    <div class="grid-overlay"></div>
+    <div class="road"></div>
+    <div class="terrain">
+        <div class="terrain-feature forest1"></div>
+        <div class="terrain-feature forest2"></div>
+        <div class="terrain-feature water"></div>
+    </div>
+
+    <!-- Selection Box -->
+    <div class="selection-box"></div>
+
+    <!-- Units on Battlefield -->
+    <div class="unit tank1 selected">
+        <div class="unit-icon">&#9876;</div>
+        <div class="unit-count">5</div>
+        <div class="unit-health">
+            <div class="unit-health-bar" style="width: 85%;"></div>
+        </div>
+    </div>
+
+    <div class="unit tank2">
+        <div class="unit-icon">&#9876;</div>
+        <div class="unit-count">3</div>
+        <div class="unit-health">
+            <div class="unit-health-bar" style="width: 60%;"></div>
+        </div>
+    </div>
+
+    <div class="unit infantry1">
+        <div class="unit-icon">&#9823;</div>
+        <div class="unit-count">20</div>
+        <div class="unit-health">
+            <div class="unit-health-bar medium" style="width: 45%;"></div>
+        </div>
+    </div>
+
+    <div class="unit artillery1">
+        <div class="unit-icon">&#9651;</div>
+        <div class="unit-count">2</div>
+        <div class="unit-health">
+            <div class="unit-health-bar" style="width: 100%;"></div>
+        </div>
+    </div>
+
+    <!-- Enemy Units -->
+    <div class="unit enemy enemy1">
+        <div class="unit-icon">&#9876;</div>
+        <div class="unit-count">4</div>
+        <div class="unit-health">
+            <div class="unit-health-bar" style="width: 70%;"></div>
+        </div>
+    </div>
+
+    <div class="unit enemy enemy2">
+        <div class="unit-icon">&#9823;</div>
+        <div class="unit-count">15</div>
+        <div class="unit-health">
+            <div class="unit-health-bar low" style="width: 25%;"></div>
+        </div>
+    </div>
+
+    <div class="unit enemy enemy3">
+        <div class="unit-icon">&#9651;</div>
+        <div class="unit-count">3</div>
+        <div class="unit-health">
+            <div class="unit-health-bar" style="width: 90%;"></div>
+        </div>
+    </div>
+
+    <!-- Top HUD -->
+    <div class="top-hud">
+        <div class="hud-left">
+            <div class="pause-btn">
+                <div class="pause-icon">
+                    <div class="pause-bar"></div>
+                    <div class="pause-bar"></div>
+                </div>
+            </div>
+            <div class="timer">
+                <span class="timer-icon">&#9201;</span>
+                <span class="timer-value">12:35</span>
+            </div>
+        </div>
+
+        <div class="hud-center">
+            <div class="resource-item">
+                <span class="resource-icon">&#128738;</span>
+                <span class="resource-value">1,250</span>
+                <span class="resource-rate">+15/s</span>
+            </div>
+            <div class="resource-item">
+                <span class="resource-icon">&#128736;</span>
+                <span class="resource-value">890</span>
+                <span class="resource-rate">+8/s</span>
+            </div>
+            <div class="resource-item">
+                <span class="resource-icon">&#127981;</span>
+                <span class="resource-value">45/60</span>
+            </div>
+        </div>
+
+        <div class="hud-right">
+            <div class="hud-btn">&#128172;</div>
+            <div class="hud-btn">&#128202;</div>
+            <div class="hud-btn">&#9881;</div>
+        </div>
+    </div>
+
+    <!-- Minimap -->
+    <div class="minimap-container">
+        <div class="minimap-header">
+            <span class="minimap-title">Tactical Map</span>
+            <div class="minimap-controls">
+                <div class="minimap-ctrl-btn">+</div>
+                <div class="minimap-ctrl-btn">-</div>
+            </div>
+        </div>
+        <div class="minimap">
+            <div class="minimap-viewport"></div>
+            <div class="minimap-unit friendly f1"></div>
+            <div class="minimap-unit friendly f2"></div>
+            <div class="minimap-unit friendly f3"></div>
+            <div class="minimap-unit enemy e1"></div>
+            <div class="minimap-unit enemy e2"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Panel -->
+    <div class="bottom-panel">
+        <div class="selection-info">
+            <div class="selection-header">
+                <div class="selection-portrait">&#9876;</div>
+                <div class="selection-details">
+                    <div class="selection-name">Tiger Tank Platoon</div>
+                    <div class="selection-type">Heavy Armor</div>
+                    <div class="selection-count">5 Units Selected</div>
+                </div>
+            </div>
+            <div class="selection-stats">
+                <div class="stat-box">
+                    <div class="stat-box-value">150</div>
+                    <div class="stat-box-label">Attack</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-value">80</div>
+                    <div class="stat-box-label">Defense</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-value">3.5</div>
+                    <div class="stat-box-label">Speed</div>
+                </div>
+            </div>
+            <div class="stat-bar">
+                <div class="stat-bar-label">
+                    <span>HP</span>
+                    <span>4,250 / 5,000</span>
+                </div>
+                <div class="stat-bar-track">
+                    <div class="stat-bar-fill" style="width: 85%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="command-panel">
+            <div class="command-title">Commands</div>
+            <div class="command-grid">
+                <div class="command-btn active">
+                    <span class="command-btn-icon">&#10132;</span>
+                    <span class="command-btn-label">Move</span>
+                </div>
+                <div class="command-btn">
+                    <span class="command-btn-icon">&#9876;</span>
+                    <span class="command-btn-label">Attack</span>
+                </div>
+                <div class="command-btn">
+                    <span class="command-btn-icon">&#9632;</span>
+                    <span class="command-btn-label">Hold</span>
+                </div>
+                <div class="command-btn">
+                    <span class="command-btn-icon">&#8635;</span>
+                    <span class="command-btn-label">Patrol</span>
+                </div>
+                <div class="command-btn">
+                    <span class="command-btn-icon">&#9733;</span>
+                    <span class="command-btn-label">Special</span>
+                </div>
+            </div>
+
+            <div class="build-section">
+                <div class="command-title">Build</div>
+                <div class="build-grid">
+                    <div class="build-btn">
+                        <span class="build-btn-icon">&#127970;</span>
+                        <span class="build-btn-label">Barracks</span>
+                        <span class="build-btn-cost">300</span>
+                    </div>
+                    <div class="build-btn">
+                        <span class="build-btn-icon">&#127981;</span>
+                        <span class="build-btn-label">Factory</span>
+                        <span class="build-btn-cost">500</span>
+                    </div>
+                    <div class="build-btn">
+                        <span class="build-btn-icon">&#9992;</span>
+                        <span class="build-btn-label">Airfield</span>
+                        <span class="build-btn-cost">600</span>
+                    </div>
+                    <div class="build-btn">
+                        <span class="build-btn-icon">&#128737;</span>
+                        <span class="build-btn-label">Depot</span>
+                        <span class="build-btn-cost">200</span>
+                    </div>
+                    <div class="build-btn">
+                        <span class="build-btn-icon">&#127960;</span>
+                        <span class="build-btn-label">Bunker</span>
+                        <span class="build-btn-cost">350</span>
+                    </div>
+                    <div class="build-btn">
+                        <span class="build-btn-icon">&#128161;</span>
+                        <span class="build-btn-label">Radar</span>
+                        <span class="build-btn-cost">400</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side Panel -->
+    <div class="right-panel">
+        <div class="unit-groups">
+            <div class="group-title">Control Groups</div>
+            <div class="group-grid">
+                <div class="group-slot active">
+                    <span class="group-number">1</span>
+                    <span class="group-count">5</span>
+                </div>
+                <div class="group-slot">
+                    <span class="group-number">2</span>
+                    <span class="group-count">20</span>
+                </div>
+                <div class="group-slot">
+                    <span class="group-number">3</span>
+                    <span class="group-count">3</span>
+                </div>
+                <div class="group-slot">
+                    <span class="group-number">4</span>
+                    <span class="group-count">-</span>
+                </div>
+                <div class="group-slot">
+                    <span class="group-number">5</span>
+                    <span class="group-count">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="army-list">
+            <div class="army-section">
+                <div class="army-section-title">
+                    Armor <span class="army-section-count">(8)</span>
+                </div>
+                <div class="army-unit selected">
+                    <div class="army-unit-icon">&#9876;</div>
+                    <div class="army-unit-info">
+                        <div class="army-unit-name">Tiger Tank</div>
+                        <div class="army-unit-health">
+                            <div class="army-unit-health-fill" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                    <div class="army-unit-count">x5</div>
+                </div>
+                <div class="army-unit">
+                    <div class="army-unit-icon">&#9876;</div>
+                    <div class="army-unit-info">
+                        <div class="army-unit-name">Panzer IV</div>
+                        <div class="army-unit-health">
+                            <div class="army-unit-health-fill" style="width: 60%;"></div>
+                        </div>
+                    </div>
+                    <div class="army-unit-count">x3</div>
+                </div>
+            </div>
+
+            <div class="army-section">
+                <div class="army-section-title">
+                    Infantry <span class="army-section-count">(20)</span>
+                </div>
+                <div class="army-unit">
+                    <div class="army-unit-icon">&#9823;</div>
+                    <div class="army-unit-info">
+                        <div class="army-unit-name">Rifleman</div>
+                        <div class="army-unit-health">
+                            <div class="army-unit-health-fill" style="width: 45%;"></div>
+                        </div>
+                    </div>
+                    <div class="army-unit-count">x20</div>
+                </div>
+            </div>
+
+            <div class="army-section">
+                <div class="army-section-title">
+                    Artillery <span class="army-section-count">(2)</span>
+                </div>
+                <div class="army-unit">
+                    <div class="army-unit-icon">&#9651;</div>
+                    <div class="army-unit-info">
+                        <div class="army-unit-name">Howitzer</div>
+                        <div class="army-unit-health">
+                            <div class="army-unit-health-fill" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="army-unit-count">x2</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="event-log">
+            <div class="event-item">
+                <span class="event-time">12:30</span>
+                <span class="event-text alert">Enemy spotted at sector B4</span>
+            </div>
+            <div class="event-item">
+                <span class="event-time">12:28</span>
+                <span class="event-text success">Factory construction complete</span>
+            </div>
+            <div class="event-item">
+                <span class="event-time">12:25</span>
+                <span class="event-text warning">Low on metal resources</span>
+            </div>
+            <div class="event-item">
+                <span class="event-time">12:20</span>
+                <span class="event-text">Tiger Tank platoon ready</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
